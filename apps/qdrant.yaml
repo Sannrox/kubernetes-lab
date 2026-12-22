@@ -1,0 +1,7 @@
+persistence:
+  size: 2Gi
+
+# Qdrant serves /metrics; this ServiceMonitor tells Prometheus to scrape it.
+metrics:
+  serviceMonitor:
+    enabled: true

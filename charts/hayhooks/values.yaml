@@ -1,0 +1,30 @@
+# Image built from image/Dockerfile and loaded into kind (never pulled, hence IfNotPresent).
+image:
+  repository: lab/hayhooks
+  tag: "0.1"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+service:
+  port: 1416
+
+# Where the pipelines find their backends. Defaults match the release names in the Makefile;
+# model names are set from the Makefile so Ollama and Hayhooks always agree.
+backends:
+  qdrantUrl: http://qdrant.lab.svc:6333
+  ollamaUrl: http://ollama.lab.svc:11434
+  embedModel: nomic-embed-text
+  embeddingDim: 768
+  chatModel: qwen3:1.7b
+
+# Route through a shared Gateway (Gateway API). Empty hostname: no route, reach it via port-forward.
+route:
+  hostname: hayhooks.lab.localhost
+  gateway: lab-gateway
+  listener: https
+  requestTimeout: 300s
+
+resources:
+  requests: { cpu: 100m, memory: 512Mi }
+  limits: { memory: 1536Mi }

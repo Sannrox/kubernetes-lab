@@ -1,0 +1,9 @@
+# Models are not pulled by the chart; `make models` pulls them after the pod is up (see Makefile).
+
+# Keeps downloaded models across pod restarts.
+persistentVolume:
+  enabled: true
+  size: 5Gi
+
+resources:
+  limits: { memory: 3Gi }

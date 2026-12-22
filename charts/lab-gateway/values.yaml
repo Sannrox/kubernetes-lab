@@ -1,0 +1,11 @@
+# Every app gets <name>.<domain>; *.localhost resolves to 127.0.0.1 without DNS or /etc/hosts.
+# Two labels under the wildcard because browsers reject a wildcard directly on a top-level name.
+domain: lab.localhost
+
+# Mac-side HTTPS port (kind port mapping in infra/main.tf); the http->https redirect must point here.
+httpsPort: 8443
+
+# Must match the kind port mappings in infra/main.tf.
+nodePorts:
+  https: 30443
+  http: 30080

@@ -1,0 +1,75 @@
+# How Envoy Gateway runs the proxy for this class: its Service is a NodePort with fixed ports,
+# because the kind node only forwards those (see infra/main.tf). In a cloud this would be a
+# LoadBalancer Service and the patch would go away.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: lab-proxy
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: NodePort
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              ports:
+                - { port: 443, nodePort: {{ .Values.nodePorts.https }} }
+                - { port: 80, nodePort: {{ .Values.nodePorts.http }} }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: lab-proxy
+    namespace: {{ .Release.Namespace }}
+---
+# The one shared entry point. Apps attach their HTTPRoute to the "https" listener.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: lab-gateway
+spec:
+  gatewayClassName: envoy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.{{ .Values.domain }}"
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.{{ .Values.domain }}"
+      tls:
+        mode: Terminate
+        certificateRefs: [{ name: lab-gateway-tls }]
+---
+# Plain HTTP only redirects. The port is the Mac-side one, not 443.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+spec:
+  parentRefs: [{ name: lab-gateway, sectionName: http }]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect: { scheme: https, port: {{ .Values.httpsPort }}, statusCode: 301 }
+---
+# Grafana is part of the platform, so its route lives here rather than in an app chart.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: grafana
+spec:
+  parentRefs: [{ name: lab-gateway, sectionName: https }]
+  hostnames: ["grafana.{{ .Values.domain }}"]
+  rules:
+    - backendRefs: [{ name: monitoring-grafana, port: 80 }]

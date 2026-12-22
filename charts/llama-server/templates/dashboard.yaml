@@ -1,0 +1,9 @@
+# Grafana's sidecar loads every ConfigMap labelled grafana_dashboard=1 as a dashboard (kube-prometheus-stack).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-dashboard
+  labels: { grafana_dashboard: "1" }
+data:
+  llama-server.json: |-
+{{ .Files.Get "files/dashboard.json" | indent 4 }}

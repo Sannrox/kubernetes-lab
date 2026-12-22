@@ -1,0 +1,34 @@
+
+# 2026-12-22T13:22:37 engine=llama np=4 ctx=4096 model=qwen3:1.7b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   1    4   0     0.25s     0.27s      38.6      36.1     3.6s     3.7s
+   4    8   0     0.88s     0.94s      17.9      64.0     8.0s     8.3s
+  16   32   0    32.78s    97.32s       8.7      17.4    46.9s   194.4s
+
+# 2026-12-22T13:34:17 engine=llama np=1 ctx=4096 model=qwen3:0.6b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   1    4   0     0.12s     0.15s      84.4      78.4     1.6s     1.7s
+   4    8   0     5.20s     5.31s      80.7      75.1     6.8s     6.9s
+  16   32   0    26.18s    26.75s      78.3      73.3    27.8s    28.3s
+
+# 2026-12-22T13:35:12 engine=llama np=4 ctx=4096 model=qwen3:0.6b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   1    4   0     0.14s     0.17s      79.5      73.3     1.8s     1.8s
+   4    8   0     0.43s     0.44s      35.2     126.6     4.0s     4.1s
+  16   32   0    12.45s    12.94s      35.4     126.6    15.9s    16.5s
+
+# 2026-12-22T13:38:05 engine=ollama np=1 ctx=4096 model=qwen3:0.6b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   1    4   0     0.10s     0.10s     104.4      96.6     1.3s     1.5s
+   4    8   0     3.85s     3.93s     110.2     101.9     5.0s     5.1s
+  16   32   0    19.16s    19.94s     107.1      98.8    20.4s    21.2s
+
+# 2026-12-22T13:39:27 engine=ollama np=4 ctx=1024 model=qwen3:0.6b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   1    4   0     0.10s     0.12s     106.0      98.2     1.3s     1.3s
+   4    8   0     0.35s     0.37s      46.6     166.4     3.1s     3.1s
+  16   32   0     9.48s     9.96s      46.1     165.2    12.4s    12.7s
+
+# 2026-12-22T13:44:23 engine=llama np=1 ctx=4096 model=qwen3:0.6b max_tokens=128
+conc reqs err  ttft p50  ttft p95 tok/s/req tok/s agg  e2e p50  e2e p95
+   4    8   0     5.02s     5.41s      81.7      75.9     6.5s     6.9s

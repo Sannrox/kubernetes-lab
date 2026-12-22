@@ -1,0 +1,14 @@
+{{- /* Only on clusters that run the Prometheus operator, like the Hayhooks alert rule. */ -}}
+{{- if .Capabilities.APIVersions.Has "monitoring.coreos.com/v1/ServiceMonitor" }}
+# llama-server serves Prometheus metrics on /metrics (--metrics). Prometheus picks up every
+# ServiceMonitor in the cluster (platform/monitoring.yaml).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  selector:
+    matchLabels: { app: {{ .Release.Name }} }
+  endpoints:
+    - { port: http, path: /metrics, interval: 5s }
+{{- end }}

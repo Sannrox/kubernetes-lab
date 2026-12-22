@@ -1,0 +1,5 @@
+apiVersion: v2
+name: lab-gateway
+description: Platform entry point - lab CA, wildcard certificate, Envoy GatewayClass and the shared Gateway
+type: application
+version: 0.1.0

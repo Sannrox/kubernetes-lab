@@ -1,0 +1,10 @@
+# Keeps the downloaded model across pod restarts and scale to 0. Helm keeps it on uninstall too.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-models
+  annotations: { helm.sh/resource-policy: keep }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: {{ .Values.persistence.size }} }

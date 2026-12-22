@@ -1,0 +1,8 @@
+apiVersion: v2
+name: hayhooks
+description: Hayhooks serving the lab's Haystack pipelines (index, ask) from a ConfigMap
+type: application
+version: 0.1.0
+appVersion: "2.5.0"
+# Helm refuses to install on an older cluster instead of failing later at runtime.
+kubeVersion: ">=1.30.0-0"

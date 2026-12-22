@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: { app: {{ .Release.Name }} }
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # The node has room for one copy of the model, like Ollama: the old pod goes before the new one starts.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: {{ .Release.Name }} }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }} }
+    spec:
+      initContainers:
+        # Idempotent download onto the volume: a model already there is kept. The file only gets its
+        # final name after the hash matches, so an interrupted download never looks complete.
+        - name: model
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [sh, -ec]
+          args:
+            - |
+              cd /models
+              [ -f {{ .Values.model.file }} ] && exit 0
+              curl -fL --retry 5 -C - -o {{ .Values.model.file }}.part {{ .Values.model.url | quote }}
+              echo "{{ .Values.model.sha256 }}  {{ .Values.model.file }}.part" | sha256sum -c -
+              mv {{ .Values.model.file }}.part {{ .Values.model.file }}
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      containers:
+        - name: llama-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # The image already listens on 0.0.0.0:8080 (LLAMA_ARG_HOST, LLAMA_ARG_PORT).
+          args:
+            - --model
+            - /models/{{ .Values.model.file }}
+            - --parallel
+            - {{ .Values.parallel | quote }}
+            - --ctx-size
+            - {{ .Values.contextSize | quote }}
+            - --metrics
+          ports:
+            - { name: http, containerPort: 8080 }
+          # Until the model is loaded nothing answers (or /health says 503 "Loading model"), so the pod
+          # only gets traffic once it can serve. Without this the pod is Ready the moment it starts.
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 2
+          volumeMounts:
+            - { name: models, mountPath: /models }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-models

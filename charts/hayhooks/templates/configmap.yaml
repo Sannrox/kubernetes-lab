@@ -1,0 +1,10 @@
+# One key per pipeline file; the Deployment maps each key back to <name>/pipeline_wrapper.py.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-pipelines
+data:
+{{- range $path, $_ := .Files.Glob "files/pipelines/*/pipeline_wrapper.py" }}
+  {{ base (dir $path) }}.py: |-
+{{ $.Files.Get $path | indent 4 }}
+{{- end }}

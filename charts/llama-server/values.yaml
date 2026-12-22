@@ -1,0 +1,33 @@
+# Official llama.cpp CPU server image (multi-arch, arm64 included), pinned to one build.
+image:
+  repository: ghcr.io/ggml-org/llama.cpp
+  tag: server-b13043
+  pullPolicy: IfNotPresent
+
+# 0 by default: memory fits one engine at a time. make engine E=llama scales Ollama to 0 and this to 1.
+replicaCount: 0
+
+# The exact GGUF file Ollama serves as BENCH_MODEL (Makefile), taken from Ollama's registry by its
+# digest: both engines run identical weights, so a comparison measures the engine only.
+# Downloaded once onto the volume; the digest is the file's sha256.
+model:
+  file: qwen3-0.6b.gguf
+  url: https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa
+  sha256: 7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa
+
+# Parallel slots (-np) share one context of contextSize tokens (-c): each slot gets contextSize / parallel.
+parallel: 4
+contextSize: 4096
+
+service:
+  port: 8080
+
+persistence:
+  size: 2Gi
+
+# Measured at contextSize 4096 under load: ~1.4 GB peak (weights ~0.5 GB, KV cache ~112 KiB per
+# context token, compute buffers). The limit leaves room for about 8k context and stays below what
+# the node has free, so a too-large context gets this pod OOMKilled instead of starving the node.
+resources:
+  requests: { cpu: 500m, memory: 1536Mi }
+  limits: { memory: 2Gi }

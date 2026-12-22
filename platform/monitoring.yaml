@@ -1,0 +1,17 @@
+# Prometheus picks up every ServiceMonitor and PrometheusRule in the cluster, not only its own.
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 2d
+    resources:
+      requests: { memory: 400Mi }
+
+grafana:
+  adminPassword: lab # local lab only
+
+# kind binds these control-plane parts to localhost, so scraping them only produces "target down" noise.
+kubeEtcd: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeProxy: { enabled: false }

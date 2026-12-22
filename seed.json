@@ -1,0 +1,9 @@
+{
+  "texts": [
+    "Hayhooks is deepset's open-source server that wraps a Haystack pipeline in an HTTP endpoint. In this lab it serves two pipelines: index stores texts, ask answers questions.",
+    "Qdrant is the vector database of this lab. It stores each document together with a 768-number embedding made by the nomic-embed-text model.",
+    "Ollama runs the language models inside the cluster: nomic-embed-text for embeddings and qwen3:1.7b for answers. Both run on CPU.",
+    "OpenTofu creates only the kind cluster. Helm installs the platform (monitoring) and each app as its own release. make up builds the lab from nothing, make down removes it.",
+    "Prometheus scrapes metrics from the cluster and from Qdrant. Grafana shows them. The HayhooksDown alert fires when Hayhooks has had no ready pod for one minute."
+  ]
+}

@@ -1,0 +1,8 @@
+bin/
+kubeconfig
+infra/.terraform/
+infra/*.tfstate*
+*.log
+lab-ca.crt
+drills/.current
+drills/tf/.terraform/

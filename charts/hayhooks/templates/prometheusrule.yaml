@@ -1,0 +1,20 @@
+{{- /* Only on clusters that run the Prometheus operator. The chart may land on a cluster
+       someone else built, so it checks for the API instead of assuming it. */ -}}
+{{- if .Capabilities.APIVersions.Has "monitoring.coreos.com/v1/PrometheusRule" }}
+# Hayhooks exposes no metrics of its own, so the alert watches kube-state-metrics instead:
+# fires when the Deployment has had zero ready pods for one minute.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  groups:
+    - name: hayhooks
+      rules:
+        - alert: HayhooksDown
+          expr: kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}", deployment="{{ .Release.Name }}"} < 1
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: Hayhooks has no ready pod, the question endpoint is down.
+{{- end }}

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: llama-server
+description: llama.cpp's llama-server, a second inference engine next to Ollama for engine comparisons
+type: application
+version: 0.1.0
+appVersion: "b13043"
+kubeVersion: ">=1.30.0-0"
